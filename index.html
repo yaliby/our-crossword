@@ -10,11 +10,7 @@
 @media(max-width:740px){main{grid-template-columns:1fr;gap:12px}.wrap{padding-top:12px}header{margin-bottom:12px;padding:12px 2px}.board{border-radius:16px;padding:8px}.entry{margin-top:12px}.clues{border-radius:16px}.progress{min-width:82px}}
 @media(max-width:380px){.entry{padding:9px}.letter{width:29px}.nav button{padding:5px}}
 
-.divider-top::after,.divider-left::before{content:"";position:absolute;z-index:1;pointer-events:none;background:#704255}
-.divider-top::after{top:-1px;left:-1px;right:-1px;height:2px}
-.divider-left::before{left:-1px;top:-1px;bottom:-1px;width:2px}
-.square small.double-number{right:1px;font-size:clamp(.36rem,1vw,.59rem);white-space:nowrap}
-@media(max-width:420px){.square small{top:1px;right:1px}}
+.word-divider::after{content:"";position:absolute;z-index:1;pointer-events:none;top:-1px;left:-1px;right:-1px;height:2px;background:#84566a}
 #answerFeedback{margin:9px 0 0;color:var(--rose);font-size:.86rem;font-weight:650}
 .square.finish-tile{animation:finish-tile 460ms cubic-bezier(.22,.75,.2,1) both;animation-delay:var(--tile-delay)}
 @keyframes finish-tile{0%{transform:none} 45%{transform:perspective(180px) rotateX(55deg) scale(.88);background:#eb8fb2;color:#5e1a39} 100%{transform:perspective(180px) rotateX(0) scale(.92);background:#f2b7cd}}
@@ -50,5 +46,4 @@
 <button id="revealClose" class="reveal-close" type="button" aria-label="חזרה לתשבץ">×</button>
 <img id="revealPhoto" class="reveal-photo" alt="תמונה של שנינו">
 </dialog>
-<script src="puzzle-v4.js"></script></body></html>
-
+<script src="puzzle.js?v=3"></script></body></html>
