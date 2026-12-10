@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="התשבץ שלנו, גרסה אינטראקטיבית בעברית">
+<title>התשבץ שלנו</title>
+<style>
+:root{color-scheme:light;--ink:#311f2b;--dim:#6d5261;--rose:#8f3458;--line:#e7ccd6;--paper:#fffbf8;--pink:#f8e6ec;--hot:#f2c1d4}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fcf3f3;font:1rem/1.55 system-ui,Arial,sans-serif}button,input{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-offset:3px}.wrap{max-width:1170px;margin:auto;padding:24px clamp(10px,3vw,36px) 36px}header{padding:16px 0 23px;border-bottom:1px solid var(--line);margin-bottom:22px;display:flex;align-items:end;justify-content:space-between;gap:14px}h1{font:700 clamp(2.35rem,6vw,4.25rem)/1.05 "Times New Roman",serif;color:var(--rose);margin:0}header p{margin:7px 0 0;color:var(--dim)}.eyebrow{color:var(--rose);font-weight:700;font-size:.83rem;letter-spacing:.05em}.progress{min-width:96px;text-align:left;color:var(--dim);font-size:.875rem;white-space:nowrap}.progress progress{display:block;width:100%;height:8px;accent-color:var(--rose)}main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(275px,1fr);gap:18px;align-items:start}.board,.clues{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(10px,1.7vw,20px);box-shadow:0 8px 25px #762b4e0a}.grid{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));gap:0;direction:ltr}.square{position:relative;aspect-ratio:1;min-width:0;padding:0;border:1px solid #bb93a4;margin:0 -1px -1px 0;background:#fff;display:grid;place-items:center;color:var(--ink);font-weight:700;font-size:clamp(.7rem,2.25vw,1.13rem);line-height:1}.void{aspect-ratio:1}.square.on{background:var(--pink)}.square.here{background:var(--hot);box-shadow:inset 0 0 0 2px var(--rose);z-index:1}.square small{position:absolute;top:2px;right:2px;color:var(--rose);font-size:clamp(.43rem,1.05vw,.65rem);line-height:1}.square span{transform:translateY(15%)}.entry{margin-top:18px;padding:13px;border:1px solid var(--line);background:#fff6f8;border-radius:15px}.pickup{display:flex;gap:8px;align-items:start;justify-content:space-between}.tag{font-size:.85rem;font-weight:750;color:var(--rose)}.prompt{font-size:1.03rem;font-weight:720;margin:1px 0 7px}.nav{display:flex;gap:5px}.nav button,.tool{border:1px solid var(--line);border-radius:9px;background:#fff;padding:6px 9px;min-height:37px;font-size:.875rem}.word{display:flex;gap:5px;flex-wrap:wrap;direction:rtl}.letter{width:32px;height:38px;text-align:center;border:1px solid #c69bad;border-radius:7px;background:white;padding:0;font-weight:700;font-size:1rem;color:var(--ink);direction:rtl}.letter.active{background:#fae1ea;border-color:var(--rose)}.status{margin:9px 0 0;font-size:.875rem;color:var(--dim);min-height:1.4em}.clues h2{margin:0;font-size:1.2rem}.tabs{display:flex;gap:6px;margin:10px 0}.tabs button{flex:1;border:1px solid var(--line);border-radius:10px;padding:7px;background:#fff;font-weight:700}.tabs button[aria-selected=true]{background:var(--pink);color:var(--rose);border-color:#c27798}.items{list-style:none;padding:0;margin:0}.items button{border:0;border-bottom:1px solid #f0dce3;background:none;width:100%;text-align:right;display:grid;grid-template-columns:24px 1fr auto;gap:7px;padding:8px 5px;align-items:baseline;min-height:42px}.items button.current{background:var(--pink);border-radius:8px}.items b{color:var(--rose)}.items small{color:var(--dim);font-size:.82rem}.footer{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:14px;color:var(--dim);font-size:.875rem}.tool{background:transparent}.assist{margin-top:4px}
+@media(max-width:740px){main{grid-template-columns:1fr;gap:12px}.wrap{padding-top:12px}header{margin-bottom:12px;padding:12px 2px}.board{border-radius:16px;padding:8px}.entry{margin-top:12px}.clues{border-radius:16px}.progress{min-width:82px}}
+@media(max-width:380px){.entry{padding:9px}.letter{width:29px}.nav button{padding:5px}}
+</style>
+</head>
+<body><div class="wrap">
+<header><div><div class="eyebrow">משחק לשניים</div><h1>התשבץ שלנו</h1><p>פותרים יחד, רמז אחד בכל פעם.</p></div><div class="progress"><span id="progressText"></span><progress id="progress" value="0" aria-label="משבצות שמולאו"></progress></div></header>
+<main>
+<section class="board" aria-label="לוח התשבץ">
+<div id="grid" class="grid"></div>
+<div class="entry">
+<div class="pickup"><div><div class="tag" id="tag"></div><div class="prompt" id="prompt"></div></div><div class="nav"><button id="prev" type="button">הקודם</button><button id="next" type="button">הבא</button></div></div>
+<div class="word" id="word" role="group" aria-labelledby="prompt"></div>
+<p class="status" id="status" aria-live="polite">מקלידים אותיות בלי רווחים.</p></div>
+</section>
+<section class="clues" aria-labelledby="cluetitle"><h2 id="cluetitle">הרמזים</h2><div class="tabs" role="tablist" aria-label="כיוון"><button id="across" role="tab" aria-controls="clue-panel" type="button">מאוזן</button><button id="down" role="tab" aria-controls="clue-panel" type="button">מאונך</button></div><div id="clue-panel" role="tabpanel"><ol class="items" id="clueList"></ol></div></section>
+</main>
+<div class="footer"><span id="storageInfo">ההתקדמות נשמרת בדפדפן הזה.</span><button class="tool" id="reset" type="button">ניקוי תשבץ</button></div>
+</div><script src="puzzle.js"></script></body></html>
