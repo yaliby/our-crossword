@@ -12,16 +12,17 @@
 </style>
 </head>
 <body><div class="wrap">
-<header><div><div class="eyebrow">משחק לשניים</div><h1>התשבץ שלנו</h1><p>פותרים יחד, רמז אחד בכל פעם.</p></div><div class="progress"><span id="progressText"></span><progress id="progress" value="0" aria-label="משבצות שמולאו"></progress></div></header>
+<header><h1>התשבץ שלנו</h1></header>
+<div hidden><span id="progressText"></span><progress id="progress" value="0" aria-label="משבצות שמולאו"></progress><span id="status"></span><span id="storageInfo"></span></div>
 <main>
 <section class="board" aria-label="לוח התשבץ">
 <div id="grid" class="grid"></div>
 <div class="entry">
 <div class="pickup"><div><div class="tag" id="tag"></div><div class="prompt" id="prompt"></div></div><div class="nav"><button id="prev" type="button">הקודם</button><button id="next" type="button">הבא</button></div></div>
 <div class="word" id="word" role="group" aria-labelledby="prompt"></div>
-<p class="status" id="status" aria-live="polite">מקלידים אותיות בלי רווחים.</p></div>
+</div>
 </section>
-<section class="clues" aria-labelledby="cluetitle"><h2 id="cluetitle">הרמזים</h2><div class="tabs" role="tablist" aria-label="כיוון"><button id="across" role="tab" aria-controls="clue-panel" type="button">מאוזן</button><button id="down" role="tab" aria-controls="clue-panel" type="button">מאונך</button></div><div id="clue-panel" role="tabpanel"><ol class="items" id="clueList"></ol></div></section>
+<section class="clues" aria-label="הרמזים"><div class="tabs" role="tablist" aria-label="כיוון"><button id="across" role="tab" aria-controls="clue-panel" type="button">מאוזן</button><button id="down" role="tab" aria-controls="clue-panel" type="button">מאונך</button></div><div id="clue-panel" role="tabpanel"><ol class="items" id="clueList"></ol></div></section>
 </main>
-<div class="footer"><span id="storageInfo">ההתקדמות נשמרת בדפדפן הזה.</span><button class="tool" id="reset" type="button">ניקוי תשבץ</button></div>
+<div class="footer"><button class="tool" id="reset" type="button">ניקוי תשבץ</button></div>
 </div><script src="puzzle.js"></script></body></html>
