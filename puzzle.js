@@ -1,6 +1,6 @@
 "use strict";
 const clues=[
-[1,"a",0,18,9,"הסדרה שלנו"],[4,"a",2,17,4,"הצד שלך במיטה"],[6,"a",2,11,11,"השותף של אנטולי בקצבייה"],[9,"a",4,18,19,"שיר שאנחנו אוהבים"],[10,"a",6,16,5,"עבורי את"],[12,"a",7,11,4,"אני לא יודע להכין"],[13,"a",8,5,4,"איפה היה הדייט הראשון שלנו?"],[15,"a",9,15,9,"רוטב לפסטה"],[17,"a",11,14,8,"חוויה ראשונה"],
+[1,"a",0,18,9,"הסדרה שלנו"],[4,"a",2,17,4,"הצד שלך במיטה"],[6,"a",5,16,9,"הדמות האהובה שלך בקופה ראשית"],[9,"a",4,18,19,"שיר שאנחנו אוהבים"],[10,"a",6,16,5,"עבורי את"],[12,"a",7,11,4,"אני לא יודע להכין"],[13,"a",8,5,4,"איפה היה הדייט הראשון שלנו?"],[15,"a",9,15,9,"רוטב לפסטה"],[17,"a",11,14,8,"חוויה ראשונה"],
 [2,"d",0,12,2,"השם האהוב עלייך"],[3,"d",0,10,12,"התאריך הרשמי"],[5,"d",2,16,3,"השם של אבא שלך"],[7,"d",2,5,10,"איפה הצעתי לך לצאת בפעם הראשונה?"],[8,"d",2,2,4,"זו הופעה ____"],[9,"d",4,18,4,"האדם הראשון שהכרת מהמשפחה שלי"],[11,"d",6,14,6,"ב־24"],[14,"d",8,3,3,"משבעת המינים"],[16,"d",9,8,3,"הייתי מביא לך"]
 ].map(([n,d,r,c,len,label])=>({n,d,label,keys:Array.from({length:len},(_,i)=>d==="a"?r*19+c-i:(r+i)*19+c)}));
 const $=id=>document.getElementById(id), grid=$("grid"), word=$("word"), list=$("clueList"), storageKey="our-crossword-layout-v1";
@@ -11,7 +11,7 @@ try{const saved=JSON.parse(localStorage.getItem(storageKey)||"{}")||{};for(const
 let chosen=clues[0], active=0;
 const nameOf=d=>d==="a"?"מאוזן":"מאונך";
 const clean=s=>Array.from(s.normalize("NFKC").replace(/[^א-תA-Za-z0-9]/g,""));
-function persist(){try{localStorage.setItem(storageKey,JSON.stringify(letters))}catch{canSave=false;$("storageInfo").textContent="ההתקדמות לא תישמר לאחר סגירת הדף."}}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(letters))}catch{canSave=false;$("storageInfo").textContent="ההתקדמות לא תישמר לאחר סגירת הדף."}queueReveal()}
 function paint(){
 const total=Object.keys(letters).length;
 $("progress").max=cells.size;$("progress").value=total;
@@ -52,6 +52,9 @@ function move(n,focus=false){const qs=clues.filter(q=>q.d===chosen.d);choose(qs[
 for(let k=0;k<12*19;k++){
 if(!cells.has(k)){const el=document.createElement("div");el.className="void";el.setAttribute("aria-hidden","true");grid.append(el);continue}
 const el=document.createElement("button");el.type="button";el.className="square";
+const above=k-19;
+if(cells.has(above)&&!cells.get(k).some(q=>q.d==="d"&&q.keys.includes(above)))el.classList.add("word-divider");
+
 if(nums.has(k)){const n=document.createElement("small");n.textContent=nums.get(k);n.setAttribute("aria-hidden","true");el.append(n)}
 el.append(document.createElement("span"));el.onclick=()=>{const qs=cells.get(k);let q=qs.includes(chosen)?chosen:qs.find(x=>x.d===chosen.d)||qs[0];if(q===chosen&&chosen.keys[active]===k&&qs.length>1)q=qs.find(x=>x!==chosen);choose(q,q.keys.indexOf(k),true)};buttons.set(k,el);grid.append(el);
 }
@@ -59,4 +62,77 @@ $("across").onclick=()=>choose(clues.find(q=>q.d==="a"));
 $("down").onclick=()=>choose(clues.find(q=>q.d==="d"));
 $("prev").onclick=()=>move(-1,true);$("next").onclick=()=>move(1,true);
 $("reset").onclick=()=>{if(confirm("לנקות את כל האותיות שמילאתם?")){letters={};persist();choose(clues[0]);}};
+const stableKeys=[...cells.keys()].sort((a,b)=>a-b);
+const toPlainLetter=ch=>({"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"}[ch]||ch);
+const boardKey=()=>stableKeys.map(k=>toPlainLetter(letters[k]||"")).join("");
+const revealDialog=$("reveal"), revealPhoto=$("revealPhoto"), feedback=$("answerFeedback");
+let revealTimer=0, attempt=0, lastSolved="", encryptedPhoto;
+const reduceMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function setFeedback(message){feedback.textContent=message;feedback.hidden=!message}
+async function getEncryptedPhoto(){
+  if(!encryptedPhoto)encryptedPhoto=fetch("reveal-v1.bin").then(r=>{
+    if(!r.ok)throw Error("Could not fetch reveal");
+    return r.arrayBuffer();
+  }).then(b=>{
+    const bytes=new Uint8Array(b);
+    if(bytes.length<=44)throw Error("Invalid reveal file");
+    return bytes;
+  }).catch(e=>{encryptedPhoto=undefined;throw e});
+  return encryptedPhoto;
+}
+async function openPhoto(guess,bytes){
+  const keyMaterial=await crypto.subtle.importKey("raw",new TextEncoder().encode(guess),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:bytes.slice(0,16),iterations:240000,hash:"SHA-256"},keyMaterial,{name:"AES-GCM",length:256},false,["decrypt"]);
+  return crypto.subtle.decrypt({name:"AES-GCM",iv:bytes.slice(16,28)},key,bytes.slice(28));
+}
+function celebrate(){
+  if(reduceMotion())return;
+  for(let i=0;i<34;i++){
+    const angle=(i/34)*Math.PI*2;
+    const radius=110+(i*83)%270, e=document.createElement("i");
+    e.className="sparkle";e.setAttribute("aria-hidden","true");
+    e.style.setProperty("--x",Math.cos(angle)*radius+"px");
+    e.style.setProperty("--y",Math.sin(angle)*radius+"px");
+    e.style.setProperty("--rotate",i*39+"deg");
+    e.style.setProperty("--spark-color",["#f6cc86","#f7aecf","#f7e3e9"][i%3]);
+    e.style.setProperty("--spark-delay",(i%6)*22+"ms");
+    revealDialog.append(e);e.addEventListener("animationend",()=>e.remove(),{once:true});
+  }
+}
+function queueReveal(){
+  clearTimeout(revealTimer);
+  const id=++attempt, guess=boardKey();
+  if(guess.length!==stableKeys.length){lastSolved="";setFeedback("");return;}
+  if(guess===lastSolved)return;
+  setFeedback("");
+  revealTimer=setTimeout(async()=>{
+    let bytes;
+    try{bytes=await getEncryptedPhoto();}
+    catch{if(id===attempt)setFeedback("לא הצלחנו לטעון. נסו לרענן את הדף.");return;}
+    let photo;
+    try{photo=await openPhoto(guess,bytes);}
+    catch{if(id===attempt)setFeedback("לא כל האותיות נכונות עדיין.");return;}
+    if(id!==attempt)return;
+    const url=URL.createObjectURL(new Blob([photo],{type:"image/webp"}));
+    revealPhoto.src=url;
+    try{await revealPhoto.decode();}
+    catch{URL.revokeObjectURL(url);if(id===attempt)setFeedback("לא הצלחנו להציג את התמונה. נסו לרענן.");return;}
+    if(id!==attempt){URL.revokeObjectURL(url);return;}
+    lastSolved=guess;
+    if(!reduceMotion()){
+      for(const [k,tile] of buttons){tile.style.setProperty("--tile-delay",((k%19)+(Math.floor(k/19))*2)*9+"ms");tile.classList.add("finish-tile");}
+      await new Promise(r=>setTimeout(r,620));
+      for(const tile of buttons.values())tile.classList.remove("finish-tile");
+    }
+    if(id!==attempt){URL.revokeObjectURL(url);return;}
+    revealDialog.showModal();celebrate();
+    try{document.activeElement.blur();$("revealClose").focus({preventScroll:true});}catch{}
+  },220);
+}
+$("revealClose").onclick=()=>revealDialog.close();
+revealDialog.addEventListener("close",()=>{
+  URL.revokeObjectURL(revealPhoto.src);revealPhoto.removeAttribute("src");
+  revealDialog.querySelectorAll(".sparkle").forEach(e=>e.remove());
+});
 choose(chosen);
+queueReveal();
